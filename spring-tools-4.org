@@ -1,9 +1,107 @@
 * Introduction
 This page shows one way to use Spring Tools 4 to read and edit ArkCase source code; including Tomcat integration and Armedia's coding standards.  Note that this guide is only for convenience, and to show how other people have done it.  Of course any developer is free to edit ArkCase code in whichever way they choose.
 
+This guide covers only "Spring Tools 4 for Eclipse."  Visual Studio Code and Atom IDE are not covered here.
+
 * Prerequisites
 You should already have installed ArkCase prerequisites as per the three required repositories; the README in each repository lists what must be done.
 - [[https://www.github.com/ArkCase/ArkCase]] (this repository)
 - [[https://www.github.com/ArkCase/.arkcase]] (configuration files)
 - [[https://www.github.com/ArkCase/arkcase-ce]] (ArkCase virtual machine)
 
+* Download and Start
+Get Spring Tools 4 here: [[https://spring.io/tools/]] and install in the normal way for your operating system.
+
+When starting Spring Tools, consider choosing a unique workspace folder per project you will edit; in other words, use a separate workspace for ArkCase, instead of using a common workspace or a workspace for some other project.
+
+* Spring Tools 4 Configuration
+
+1. Set the workstation JRE
+    - Windows: Window -> Preferences ->  Java -> Installed JREs -> Add... -> Standard VM -> JRE home: c:\Program Files\Java\jdk1.8.0_45 (choose the most current JDK you see there) and check the new Installed JRE as default
+    - Linux: Window -> Preferences ->  Java -> Installed JREs -> Add... -> Standard VM -> JRE home: choose the right path, under /usr/lib/jvm (OpenJDK) or /usr/lib/java (Oracle JDK).  Either way, make sure the JRE name is set to a generic name like /usr/lib/java/java-1.8.0-openjdk (not to the full path of the specific JRE installation).
+
+2. Window -> Preferences -> Maven
+    - Hide folders of physically nested modules (make sure the checkbox is checked)
+    - Installations tab: add your local Maven installation, and select the checkbox to make sure your local Maven is the default Maven.  This ensures Spring Tools 4 uses the same Maven as you do.
+    - Error/Warnings tab: set Plugin execution not covered by lifecycle configuration to Warning
+
+3. Setup code formatters following the instructions here... TBD. 
+
+4. Window -> Preferences -> Xml -> Xml files -> Validation: uncheck "Honour all XML schema locations" (Mule flow xml and jsp files show errors)
+
+7. Window -> Preferences -> Validation
+    - uncheck "XML Schema Validator" and "XML Validator" in Build (log4j2.xml and other xml files without dtd schema defined show errors. XML is validated while editing and errors are shown, but no errors are reported on build)
+    - uncheck JSP Content and Syntax Validators in Build  (disable JSP validation)
+    - uncheck JSON Validators in Build  (disable JSON validation)
+
+11. AutoDeriv extension
+    - Help / Install New Software / Add... / Name: AutoDeriv, Location: http://nodj.github.io/AutoDeriv/update, Add
+    - Select and install AutoDeriv plugin (to set target dirs as Derived - excluded from validation and search)
+    - Create .derived file in workspace root (the top folder where you cloned this repository) to exclude target folder. (Open the file, enter the word target and save it)
+
+13. Install Checkstyle plugin from Eclipse Marketplace (Help / Eclipse Marketplace)
+
+18. File -> Import -> (expand the Maven section) -> Existing Maven Projects, Next, choose your ArkCase folder, Finish.  Wait for all jobs to finish: importing, building, ...  During this process, Eclipse may prompt you to install the maven-checkstyle connector; go ahead and install it.
+
+19. For projects with errors select Maven -> Update project... (or Ctrl+1 for auto fix)
+
+20. Define a new server in Servers view.
+    * Servet type: Tomcat v9.x (or equivalent) Server
+    * On next page set the Tomcat installation directory
+
+21. Create and run a new Run configuration "install"
+    * Run -> Run Configurations...
+    * Right click on Maven Build and select New.
+    * Configure the settings in the tab =Main= - TBD
+    * Append the following VM argument in the Tomcat runtime configuration: =-Duser.timezone=GMT=
+
+22. Select all projects and F5 to synchronize with file system
+
+23. Setup the ArkCase webapp in Eclipse
+    * Select acm-law-enforcement module, right click, Properties -> Server, select your Tomcat server
+    * Select acm-law-enforcement module, right click, Properties -> Targeted Runtimes, check your Tomcat server
+    * Select acm-law-enforcement module, right click, Properties -> Web Project Settings -> Context root, enter 'arkcase'
+    * Select Tomcat server in Servers View, right click Add and remove... and add the available resource you configured.  Also, make sure "If server is started, publish changes immediately" is NOT selected.
+
+24. Double click the Tomcat Server in the Servers view. 
+    * Timeouts: Start in 300 sec (currently my server starts in ~240sec, others need even more time to start). 
+    * Publishing select "Never publish automatically". 
+    * In Server Options deselect "Modules auto reload by default"
+    * Modules tab: Ensure "Auto Reload" is disabled.
+
+25. Make sure Vagrant VM is running and reachable
+
+26. Run/Debug the Tomcat server (wait for it to start without errors)
+
+27. Open browser and access [[https://arkcase-ce.local/arkcase]]
+
+* Optional STS/Eclipse settings
+
+1. You can change the acm run configuration, if needed. I added a VM argument to change the user home: -Duser.home="C:\ArkCase". Or you can change it's name.
+3. Eclipse.ini (or STS.ini). You can increase the XXMaxPermSize, Xms, Xmx sizes (my settings 1024, 512, 1280 respectively)
+4. Window -> Preferences -> Run/Debug -> Console: increase Console buffer size to 10 000 000 characters
+
+* How to Update STS Classpath when a New Version of ArkCase is released
+
+Eclipse seems to get confused when the ArkCase Maven version is updated.  After you pull in a Maven version update, take these steps:
+
+1. Select all modules -> right click -> Refresh (wait for it to finish)
+2. Select one maven module (any Maven module, it doesn't matter which one) -> right click -> Maven -> Update project... -> Select all -> OK (wait for it to finish)
+3. Right-click 'acm-law-enforcement-module' -> Properties -> Web Project Settings -> change the context root back to `arkcase`
+4. Right click on the Tomcat server in Servers view -> Publish
+5. Run the web app
+
+* STS issues on Linux
+
+When running with OpenJDK, every once in a while your package manager will install a new version of OpenJDK.  When this happens, STS may have associated all your projects with the old OpenJDK, so things might not work any more.  If, after a new version of OpenJDK is installed, you see errors like "java.lang.String cannot be resolved to a type", then take these steps:
+
+1. Add the new JRE: Window -> Preferences ->  Java -> Installed JREs -> Add..., and select the new OpenJDK.  Make a note of the new JRE name.
+2. Shutdown STS
+3. Open the .classpath file for one of the affected projects.  Look for the line with this text: `org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType`.  Make a note of the end of this line.  For example, if the line is `org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/java-1.8.0-openjdk-1.8.0.162-3.b12.fc27.x86_64`, you will make a note of the last part, `java-1.8.0-openjdk-1.8.0.162-3.b12.fc27.x86_64`.
+4. Run this command in your ACM3 folder:
+
+    ```bash
+    find . -name .classpath -print -exec sed -i "s|text-from-step-2|new-jre-name-from-step-1|g" {} \;
+    ```
+
+5. Restart STS, it should be OK now
