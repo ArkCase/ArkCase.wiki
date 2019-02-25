@@ -1,0 +1,9 @@
+* Introduction
+This page shows one way to use Spring Tools 4 to read and edit ArkCase source code; including Tomcat integration and Armedia's coding standards.  Note that this guide is only for convenience, and to show how other people have done it.  Of course any developer is free to edit ArkCase code in whichever way they choose.
+
+* Prerequisites
+You should already have installed ArkCase prerequisites as per the three required repositories; the README in each repository lists what must be done.
+- [[https://www.github.com/ArkCase/ArkCase]] (this repository)
+- [[https://www.github.com/ArkCase/.arkcase]] (configuration files)
+- [[https://www.github.com/ArkCase/arkcase-ce]] (ArkCase virtual machine)
+
