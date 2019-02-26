@@ -49,25 +49,30 @@ When starting Spring Tools, consider choosing a unique workspace folder per proj
     * Servet type: Tomcat v9.x (or equivalent) Server
     * On next page set the Tomcat installation directory
 
-21. Create and run a new Run configuration "install"
+21. Create and run a new Maven run configuration 
     * Run -> Run Configurations...
     * Right click on Maven Build and select New.
-    * Configure the settings in the tab =Main= - TBD
-    * Append the following VM argument in the Tomcat runtime configuration: =-Duser.timezone=GMT=
+    * Configure the settings in the tab =Main= 
+        + Name: =ArkCase-Install=
+        + Base Directory: =/path/to/your/ArkCase/clone=, being sure to enter the full path to wherever you cloned this ArkCase repository
+        + Goals: =clean install=
+        + Parameters: add a parameter, key =skipITs=, value =true=
 
 22. Select all projects and F5 to synchronize with file system
 
 23. Setup the ArkCase webapp in Eclipse
-    * Select acm-law-enforcement module, right click, Properties -> Server, select your Tomcat server
-    * Select acm-law-enforcement module, right click, Properties -> Targeted Runtimes, check your Tomcat server
-    * Select acm-law-enforcement module, right click, Properties -> Web Project Settings -> Context root, enter 'arkcase'
+    * Select acm-law-enforcement module, right click, Properties
+        + Server: select your Tomcat server
+        + Targeted Runtimes: check your Tomcat server
+        + Web Project Settings -> Context root, enter 'arkcase'
     * Select Tomcat server in Servers View, right click Add and remove... and add the available resource you configured.  Also, make sure "If server is started, publish changes immediately" is NOT selected.
 
 24. Double click the Tomcat Server in the Servers view. 
     * Timeouts: Start in 300 sec (currently my server starts in ~240sec, others need even more time to start). 
-    * Publishing select "Never publish automatically". 
-    * In Server Options deselect "Modules auto reload by default"
+    * Publishing: select "Never publish automatically". 
+    * Server Options: deselect "Modules auto reload by default"
     * Modules tab: Ensure "Auto Reload" is disabled.
+    * "Open launch configuration" link, arguments tab: add =-Duser.timezone=GMT= to the VM arguments.
 
 25. Make sure Vagrant VM is running and reachable
 
