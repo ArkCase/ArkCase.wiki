@@ -1,5 +1,3 @@
 Welcome to the ArkCase wiki!
 
-* Developer Support
-** IDE Setup Guides
-- Spring Tools 4: [[spring-tools-4][Click Here]]
+
